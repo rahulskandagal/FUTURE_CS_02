@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing Email Detection & Awareness System</title>
+  <style>
+    :root {
+      --navy: #1c4174;
+      --blue: #1760bb;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #dbe3ec;
+      --bg: #f3f6fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 14px; background: var(--bg);
+      color: var(--ink); font-family: Arial, Helvetica, sans-serif;
+    }
+    main { max-width: 760px; margin: auto; }
+    .hero {
+      background: var(--navy); color: white; border-radius: 16px;
+      padding: 25px; margin-bottom: 18px;
+    }
+    .tag {
+      display: inline-block; font-size: 11px; font-weight: bold;
+      background: #e7eef9; color: var(--navy); padding: 5px 9px;
+      border-radius: 20px; letter-spacing: .3px;
+    }
+    h1 { font-size: 27px; line-height: 1.2; margin: 12px 0 8px; }
+    .hero p { line-height: 1.5; margin: 0; color: #e6edf7; }
+    .panel {
+      background: white; border: 1px solid var(--line); border-radius: 15px;
+      padding: 22px; margin-bottom: 18px; box-shadow: 0 3px 12px #173b6810;
+    }
+    h2 { font-size: 20px; margin: 0 0 17px; }
+    label { display: block; font-weight: bold; margin: 13px 0 6px; font-size: 14px; }
+    input, textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 12px; font: inherit; color: var(--ink); background: white;
+    }
+    textarea { min-height: 125px; resize: vertical; }
+    button {
+      border: 0; border-radius: 8px; padding: 11px 16px; cursor: pointer;
+      font-weight: bold; margin: 12px 7px 0 0;
+    }
+    .primary { background: var(--blue); color: white; }
+    .secondary { background: #e8eef7; color: #24476f; }
+    button:focus, input:focus, textarea:focus {
+      outline: 3px solid #93c5fd; outline-offset: 1px;
+    }
+    .result { display: none; margin-top: 18px; padding: 16px; border-radius: 11px; }
+    .result.safe { display: block; background: #effaf2; border: 1px solid #b8e2c2; }
+    .result.suspicious { display: block; background: #fff8e7; border: 1px solid #ead28c; }
+    .result.phishing { display: block; background: #fff0f0; border: 1px solid #edb7b7; }
+    .result h3 { margin: 0 0 8px; font-size: 19px; }
+    .result ul { margin-bottom: 8px; padding-left: 22px; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .tips li { margin: 9px 0; line-height: 1.45; }
+    @media (max-width: 480px) {
+      body { padding: 14px 10px; }
+      .hero, .panel { padding: 18px; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <span class="tag">CYBER SECURITY EDUCATION PROJECT</span>
+    <h1>Phishing Email Detection &amp; Awareness System</h1>
+    <p>Paste an email below to check for common phishing warning signs. This beginner-friendly prototype uses simple rules and explains its result.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="analyze-title">
+    <h2 id="analyze-title">Analyze an email</h2>
+    <label for="sender">Sender email (optional)</label>
+    <input id="sender" type="text" placeholder="name@example.com">
+    <label for="subject">Email subject</label>
+    <input id="subject" type="text" placeholder="Enter the email subject">
+    <label for="body">Email message / body</label>
+    <textarea id="body" placeholder="Paste the email message here. Do not include passwords, OTPs, or private information."></textarea>
+    <button class="primary" onclick="analyzeEmail()">Analyze Email</button>
+    <button class="secondary" onclick="loadSample()">Load phishing sample</button>
+    <button class="secondary" onclick="clearForm()">Clear</button>
+    <div id="result" class="result" aria-live="polite"></div>
+    <p class="note">Educational demonstration only. It does not verify sender identity, inspect attachments, determine the true destination of links, or guarantee that an email is safe. Do not open suspicious links or attachments.</p>
+  </section>
+
+  <section class="panel">
+    <h2>How to stay safe</h2>
+    <ul class="tips">
+      <li>Check the sender's full email address and domain.</li>
+      <li>Be careful with urgent threats or unexpected prizes.</li>
+      <li>Never share passwords, OTPs, or banking details by email.</li>
+      <li>Do not open unexpected attachments or click suspicious links.</li>
+      <li>Verify requests through the organization's official website or a known contact method.</li>
+    </ul>
+  </section>
+  <p class="note">Future Interns – Cyber Security Internship | Task 2 | Rule-based training prototype</p>
+</main>
+
+<script>
+  function analyzeEmail() {
+    const sender = document.getElementById("sender").value.trim().toLowerCase();
+    const subject = document.getElementById("subject").value.trim().toLowerCase();
+    const body = document.getElementById("body").value.trim().toLowerCase();
+    const text = subject + " " + body;
+    const indicators = [];
+    let score = 0;
+
+    if (!subject && !body) {
+      alert("Please enter an email subject or message before analysis.");
+      return;
+    }
+
+    if (/password|one.?time password|\\botp\\b|banking details|account details|credit card|personal information/.test(text)) {
+      indicators.push("Requests sensitive information");
+      score += 2;
+    }
+    if (/urgent|immediately|act now|suspended|suspension|expires today|within 24 hours/.test(text)) {
+      indicators.push("Uses urgent or threatening language");
+      score += 1;
+    }
+    if (/https?:\\/\\/|www\\./.test(text)) {
+      indicators.push("Contains a web link (check it carefully)");
+      score += 1;
+    }
+    if (/won a prize|winner|claim your prize|free reward|congratulations/.test(text)) {
+      indicators.push("Unexpected prize or reward language");
+      score += 2;
+    }
+    if (sender && /(unknown|fake|example|test|reward|verify|secure-login)/.test(sender)) {
+      indicators.push("Sender address contains a term that needs independent verification");
+      score += 1;
+    }
+    if (/verify your account|confirm your account|login to avoid/.test(text)) {
+      indicators.push("Requests account verification");
+      score += 1;
+    }
+
+    let classification, css, advice;
+    if (score >= 4) {
+      classification = "PHISHING"; css = "phishing";
+      advice = "Treat this message as potentially malicious. Do not reply, click links, or provide information. Report it through the appropriate channel.";
+    } else if (score >= 1) {
+      classification = "SUSPICIOUS"; css = "suspicious";
+      advice = "Some warning signs were found. Verify the sender through a trusted, independent channel before taking action.";
+    } else {
+      classification = "SAFE"; css = "safe";
+      advice = "No warning signs were detected by these simple rules. This does not prove the email is legitimate; verify the sender independently.";
+    }
+
+    const list = indicators.length
+      ? "<ul>" + indicators.map(x => "<li>" + escapeHtml(x) + "</li>").join("") + "</ul>"
+      : "<p>No indicators were detected by the basic rules.</p>";
+
+    const result = document.getElementById("result");
+    result.className = "result " + css;
+    result.innerHTML = "<h3>Result: " + classification + "</h3>" +
+      "<p>" + advice + "</p><b>Indicators detected:</b>" + list +
+      "<p><b>Rule score:</b> " + score + " (demo score, not a verified security rating)</p>";
+  }
+
+  function loadSample() {
+    document.getElementById("sender").value = "prize-winner@fake-rewards.test";
+    document.getElementById("subject").value = "Congratulations! You Won a Prize!";
+    document.getElementById("body").value =
+      "Dear Winner, you have been selected to receive a special prize. " +
+      "Provide your personal information and account details to claim your reward. Act quickly!";
+    document.getElementById("result").className = "result";
+    document.getElementById("result").innerHTML = "";
+  }
+
+  function clearForm() {
+    document.getElementById("sender").value = "";
+    document.getElementById("subject").value = "";
+    document.getElementById("body").value = "";
+    document.getElementById("result").className = "result";
+    document.getElementById("result").innerHTML = "";
+  }
+
+  function escapeHtml(value) {
+    return value.replace(/[&<>"']/g, function(ch) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+</script>
+</body>
+</html>
